@@ -2,6 +2,20 @@
 #include <cctype>
 #include <cstdlib>
 #include <iostream>
+#include <cstring>
+
+static const char *puncts[] = {"==", "!=", "<=", ">=", "->", "(", ")", "[", "]",
+                               ",", ":", "+", "-", "*", "/", "%", "<", ">", "="};
+
+static size_t punct_len(const std::string &s, size_t i)
+{
+    for (const char *p : puncts) {
+        if (s.compare(i, strlen(p), p) == 0) {
+            return strlen(p);
+        }
+    }
+    return 0;
+}
 
 std::vector<token> lex(const std::string &src)
 {
@@ -31,8 +45,13 @@ std::vector<token> lex(const std::string &src)
             out.push_back({TOK_NAME, src.substr(i, j - i), 0, line});
             i = j;
         } else {
-            out.push_back({TOK_PUNCT, std::string(1, c), 0, line});
-            i++;
+            size_t n = punct_len(src, i);
+            if (n == 0) {
+                std::cerr << "rogue: stray '" << c << "' on line " << line << "\n";
+                exit(1);
+            }
+            out.push_back({TOK_PUNCT, src.substr(i, n), 0, line});
+            i += n;
         }
     }
     out.push_back({TOK_EOF, "", 0, line});
