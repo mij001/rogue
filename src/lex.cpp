@@ -22,6 +22,13 @@ std::vector<token> lex(const std::string &src)
             }
             out.push_back({TOK_INT, src.substr(i, j - i), atol(src.c_str() + i), line});
             i = j;
+        } else if (isalpha((unsigned char)c) || c == '_') {
+            size_t j = i;
+            while (j < src.size() && (isalnum((unsigned char)src[j]) || src[j] == '_')) {
+                j++;
+            }
+            out.push_back({TOK_NAME, src.substr(i, j - i), 0, line});
+            i = j;
         } else {
             out.push_back({TOK_PUNCT, std::string(1, c), 0, line});
             i++;
