@@ -13,7 +13,6 @@ std::vector<token> lex(const std::string &src)
         char c = src[i];
         if (c == '\n') {
             out.push_back({TOK_NEWLINE, "\n", 0, line++});
-            i++;
         } else if (isspace((unsigned char)c)) {
             i++;
         } else if (isdigit((unsigned char)c)) {
@@ -23,6 +22,9 @@ std::vector<token> lex(const std::string &src)
             }
             out.push_back({TOK_INT, src.substr(i, j - i), atol(src.c_str() + i), line});
             i = j;
+        } else {
+            out.push_back({TOK_PUNCT, std::string(1, c), 0, line});
+            i++;
         }
     }
     out.push_back({TOK_EOF, "", 0, line});
