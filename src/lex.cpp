@@ -13,6 +13,7 @@ std::vector<token> lex(const std::string &src)
         char c = src[i];
         if (c == '\n') {
             out.push_back({TOK_NEWLINE, "\n", 0, line++});
+            i++;
         } else if (isspace((unsigned char)c)) {
             i++;
         } else if (isdigit((unsigned char)c)) {
