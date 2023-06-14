@@ -28,6 +28,10 @@ std::vector<token> lex(const std::string &src)
         if (c == '\n') {
             out.push_back({TOK_NEWLINE, "\n", 0, line++});
             i++;
+        } else if (c == '#') {
+            while (i < src.size() && src[i] != '\n') {
+                i++;
+            }
         } else if (isspace((unsigned char)c)) {
             i++;
         } else if (isdigit((unsigned char)c)) {
