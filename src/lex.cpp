@@ -47,6 +47,10 @@ std::vector<token> lex(const std::string &src)
                 indents.push_back(col);
                 out.push_back({TOK_INDENT, "", 0, line});
             }
+            while (col < indents.back()) {
+                indents.pop_back();
+                out.push_back({TOK_DEDENT, "", 0, line});
+            }
             continue;
         }
 
@@ -87,6 +91,10 @@ std::vector<token> lex(const std::string &src)
     }
     if (!out.empty() && out.back().kind != TOK_NEWLINE) {
         out.push_back({TOK_NEWLINE, "\n", 0, line});
+    }
+    while (indents.size() > 1) {
+        indents.pop_back();
+        out.push_back({TOK_DEDENT, "", 0, line});
     }
     out.push_back({TOK_EOF, "", 0, line});
     return out;
