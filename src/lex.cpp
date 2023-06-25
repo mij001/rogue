@@ -20,14 +20,41 @@ static size_t punct_len(const std::string &s, size_t i)
 std::vector<token> lex(const std::string &src)
 {
     std::vector<token> out;
+    std::vector<int> indents{0};
     size_t i = 0;
     int line = 1;
+    bool line_start = true;
 
     while (i < src.size()) {
+        if (line_start) {
+            int col = 0;
+            while (i < src.size() && (src[i] == ' ' || src[i] == '\t')) {
+                col += (src[i] == '\t') ? 4 : 1;
+                i++;
+            }
+            if (i < src.size() && (src[i] == '\n' || src[i] == '#')) {
+                while (i < src.size() && src[i] != '\n') {
+                    i++;
+                }
+                if (i < src.size()) {
+                    i++;
+                    line++;
+                }
+                continue;
+            }
+            line_start = false;
+            if (col > indents.back()) {
+                indents.push_back(col);
+                out.push_back({TOK_INDENT, "", 0, line});
+            }
+            continue;
+        }
+
         char c = src[i];
         if (c == '\n') {
             out.push_back({TOK_NEWLINE, "\n", 0, line++});
             i++;
+            line_start = true;
         } else if (c == '#') {
             while (i < src.size() && src[i] != '\n') {
                 i++;
@@ -57,6 +84,9 @@ std::vector<token> lex(const std::string &src)
             out.push_back({TOK_PUNCT, src.substr(i, n), 0, line});
             i += n;
         }
+    }
+    if (!out.empty() && out.back().kind != TOK_NEWLINE) {
+        out.push_back({TOK_NEWLINE, "\n", 0, line});
     }
     out.push_back({TOK_EOF, "", 0, line});
     return out;
