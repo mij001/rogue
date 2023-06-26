@@ -28,3 +28,6 @@ check()
 }
 
 . ./test/cases.sh
+
+printf '%d passed, %d failed\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]
