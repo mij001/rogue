@@ -35,3 +35,19 @@ struct node {
     int offset = 0;
     bool mutable_ = false;
 };
+
+struct local {
+    std::string name;
+    type_kind type;
+    bool mutable_;
+    int offset;
+};
+
+struct func {
+    std::string name;
+    std::vector<type_kind> ptypes;
+    type_kind ret = TY_NONE;
+    node *body = nullptr;
+    std::vector<local> locals;
+    int frame = 0;
+};
