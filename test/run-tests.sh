@@ -27,6 +27,18 @@ check()
     fi
 }
 
+# a program that must not compile
+refuse()
+{
+    printf '%s\n' "$2" > /tmp/rogue_bad.rg
+    if ./bin/rogue /tmp/rogue_bad.rg >/dev/null 2>&1; then
+        fail=$((fail + 1))
+        printf 'FAIL %s (compiled but should not)\n' "$1"
+    else
+        pass=$((pass + 1))
+    fi
+}
+
 . ./test/cases.sh
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
