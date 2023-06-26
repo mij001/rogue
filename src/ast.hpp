@@ -19,3 +19,19 @@ enum node_kind {
     ND_LET, ND_SET, ND_SETIDX, ND_SAY, ND_GIVE, ND_DEFER, ND_EXPR,
     ND_WHEN, ND_LOOP, ND_WALK, ND_BLOCK,
 };
+
+struct node {
+    node_kind kind = ND_INT;
+    type_kind type = TY_NONE;
+    long value = 0;
+    std::string name;
+    node *lhs = nullptr;
+    node *rhs = nullptr;
+    node *cond = nullptr;
+    node *body = nullptr;
+    node *els = nullptr;
+    std::vector<node *> stmts;
+    std::vector<node *> args;
+    int offset = 0;
+    bool mutable_ = false;
+};
