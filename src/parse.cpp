@@ -61,3 +61,8 @@ static local *find_local(const std::string &name)
     return nullptr;
 }
 
+static local *add_local(const std::string &name, type_kind t, bool mut)
+{
+    CUR->locals.push_back({name, t, mut, -8 * (int)(CUR->locals.size() + 1)});
+    return &CUR->locals.back();
+}
