@@ -31,3 +31,33 @@ static void skip_newlines()
 }
 
 static node *mk(node_kind k) { node *n = new node(); n->kind = k; return n; }
+
+static type_kind type_name()
+{
+    if (cur().kind != TOK_NAME) {
+        die("expected a type");
+    }
+    std::string t = (*T)[P++].text;
+    if (t == "int") {
+        return TY_INT;
+    }
+    if (t == "bool") {
+        return TY_BOOL;
+    }
+    if (t == "ptr") {
+        return TY_PTR;
+    }
+    die("unknown type '" + t + "'");
+    return TY_NONE;
+}
+
+static local *find_local(const std::string &name)
+{
+    for (local &l : CUR->locals) {
+        if (l.name == name) {
+            return &l;
+        }
+    }
+    return nullptr;
+}
+
