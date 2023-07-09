@@ -25,6 +25,9 @@ static void want(const char *s)
 
 static void skip_newlines()
 {
+    while (cur().kind == TOK_NEWLINE) {
+        P++;
+    }
 }
 
 static node *mk(node_kind k) { node *n = new node(); n->kind = k; return n; }
