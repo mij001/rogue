@@ -91,4 +91,20 @@ static node *primary()
         die("expected a value");
     }
     std::string name = (*T)[P++].text;
+    if (is_p("(")) {
+        P++;
+        node *n = mk(ND_CALL);
+        n->name = name;
+        while (!is_p(")")) {
+            n->args.push_back(expr());
+            if (is_p(",")) {
+                P++;
+            }
+        }
+        want(")");
+        return n;
+    }
+    node *n = mk(ND_NAME);
+    n->name = name;
+    return n;
 }
