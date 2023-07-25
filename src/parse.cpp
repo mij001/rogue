@@ -66,3 +66,29 @@ static local *add_local(const std::string &name, type_kind t, bool mut)
     CUR->locals.push_back({name, t, mut, -8 * (int)(CUR->locals.size() + 1)});
     return &CUR->locals.back();
 }
+
+static node *expr();
+
+static node *primary()
+{
+    if (is_p("(")) {
+        P++;
+        node *n = expr();
+        want(")");
+        return n;
+    }
+    if (cur().kind == TOK_INT) {
+        node *n = mk(ND_INT);
+        n->value = (*T)[P++].value;
+        return n;
+    }
+    if (is_kw("yes") || is_kw("no")) {
+        node *n = mk(ND_BOOL);
+        n->value = (*T)[P++].text == "yes" ? 1 : 0;
+        return n;
+    }
+    if (cur().kind != TOK_NAME) {
+        die("expected a value");
+    }
+    std::string name = (*T)[P++].text;
+}
