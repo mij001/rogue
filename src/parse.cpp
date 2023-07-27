@@ -108,3 +108,28 @@ static node *primary()
     n->name = name;
     return n;
 }
+
+static node *postfix()
+{
+    node *n = primary();
+    while (is_p("[")) {
+        P++;
+        node *ix = mk(ND_INDEX);
+        ix->lhs = n;
+        ix->rhs = expr();
+        want("]");
+        n = ix;
+    }
+    return n;
+}
+
+static node *unary()
+{
+    if (is_p("-")) {
+        P++;
+        node *n = mk(ND_NEG);
+        n->lhs = unary();
+        return n;
+    }
+    return postfix();
+}
