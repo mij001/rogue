@@ -145,7 +145,7 @@ static node *bin(node_kind k, node *l, node *r)
 static node *mul()
 {
     node *n = unary();
-    while (is_p("*") || is_p("/") || is_p("%") || is_p("+")) {
+    while (is_p("*") || is_p("/") || is_p("%")) {
         node_kind k = cur().text == "*" ? ND_MUL : (cur().text == "/" ? ND_DIV : ND_MOD);
         P++;
         n = bin(k, n, unary());
