@@ -163,3 +163,32 @@ static node *add()
     }
     return n;
 }
+
+static node *cmp()
+{
+    node *n = add();
+    while (is_p("==") || is_p("!=") || is_p("<") || is_p("<=") || is_p(">") || is_p(">=")) {
+        std::string o = cur().text;
+        P++;
+        node_kind k = o == "==" ? ND_EQ : o == "!=" ? ND_NE : o == "<" ? ND_LT
+                    : o == "<=" ? ND_LE : o == ">" ? ND_GT : ND_GE;
+        n = bin(k, n, add());
+    }
+    return n;
+}
+
+static node *not_expr()
+{
+    if (is_kw("not")) {
+        P++;
+        node *n = mk(ND_NOT);
+        n->lhs = not_expr();
+        return n;
+    }
+    return cmp();
+}
+
+static node *expr()
+{
+    node *n = not_expr();
+}
