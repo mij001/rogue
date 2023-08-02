@@ -198,3 +198,28 @@ static node *expr()
     }
     return n;
 }
+
+static node *block();
+
+static node *let_stmt(bool mut)
+{
+    P++;
+    if (cur().kind != TOK_NAME) {
+        die("expected a name");
+    }
+    std::string name = (*T)[P++].text;
+    want(":");
+    type_kind t = type_name();
+    want("=");
+
+    node *n = mk(ND_LET);
+    n->name = name;
+    n->type = t;
+    n->mutable_ = mut;
+    n->lhs = expr();
+    if (find_local(name)) {
+        die("'" + name + "' already exists");
+    }
+    n->offset = add_local(name, t, mut)->offset;
+    return n;
+}
