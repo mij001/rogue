@@ -250,6 +250,9 @@ static node *stmt()
     }
     if (is_kw("defer")) {
         P++;
+        node *n = mk(ND_DEFER);
+        n->lhs = stmt();
+        return n;
     }
     return nullptr;
 }
