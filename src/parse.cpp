@@ -191,4 +191,10 @@ static node *not_expr()
 static node *expr()
 {
     node *n = not_expr();
+    while (is_kw("and") || is_kw("or")) {
+        node_kind k = cur().text == "and" ? ND_AND : ND_OR;
+        P++;
+        n = bin(k, n, not_expr());
+    }
+    return n;
 }
