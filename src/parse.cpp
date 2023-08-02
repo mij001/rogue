@@ -223,3 +223,33 @@ static node *let_stmt(bool mut)
     n->offset = add_local(name, t, mut)->offset;
     return n;
 }
+
+static node *stmt()
+{
+    if (is_kw("let")) {
+        return let_stmt(false);
+    }
+    if (is_kw("var")) {
+        return let_stmt(true);
+    }
+    if (is_kw("give")) {
+        P++;
+        node *n = mk(ND_GIVE);
+        if (cur().kind != TOK_NEWLINE) {
+            n->lhs = expr();
+        }
+        return n;
+    }
+    if (is_kw("say")) {
+        P++;
+        want("(");
+        node *n = mk(ND_SAY);
+        n->lhs = expr();
+        want(")");
+        return n;
+    }
+    if (is_kw("defer")) {
+        P++;
+    }
+    return nullptr;
+}
