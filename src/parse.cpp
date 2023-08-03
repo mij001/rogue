@@ -277,5 +277,29 @@ static node *stmt()
         n->body = block();
         return n;
     }
+    if (is_kw("walk")) {
+        P++;
+        if (cur().kind != TOK_NAME) {
+            die("expected a walk variable");
+        }
+        node *n = mk(ND_WALK);
+        n->name = (*T)[P++].text;
+        if (!is_kw("over")) {
+            die("expected 'over'");
+        }
+        P++;
+        want("(");
+        n->lhs = expr();
+        if (is_p(",")) {
+            P++;
+            n->rhs = expr();
+        }
+        want(")");
+        want(":");
+        local *l = find_local(n->name);
+        n->offset = l ? l->offset : add_local(n->name, TY_INT, true)->offset;
+        n->body = block();
+        return n;
+    }
     return nullptr;
 }
