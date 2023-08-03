@@ -254,5 +254,28 @@ static node *stmt()
         n->lhs = stmt();
         return n;
     }
+    if (is_kw("when") || is_kw("orwhen")) {
+        P++;
+        node *n = mk(ND_WHEN);
+        n->cond = expr();
+        want(":");
+        n->body = block();
+        if (is_kw("orwhen")) {
+            n->els = stmt();
+        } else if (is_kw("otherwise")) {
+            P++;
+            want(":");
+            n->els = block();
+        }
+        return n;
+    }
+    if (is_kw("loop")) {
+        P++;
+        node *n = mk(ND_LOOP);
+        n->cond = expr();
+        want(":");
+        n->body = block();
+        return n;
+    }
     return nullptr;
 }
