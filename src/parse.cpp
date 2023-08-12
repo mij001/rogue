@@ -301,5 +301,24 @@ static node *stmt()
         n->body = block();
         return n;
     }
-    return nullptr;
+
+    if (cur().kind == TOK_NAME && (*T)[P + 1].kind == TOK_PUNCT && (*T)[P + 1].text == "=") {
+        node *n = mk(ND_SET);
+        n->name = (*T)[P].text;
+        P += 2;
+        n->lhs = expr();
+        return n;
+    }
+
+    node *lhs = expr();
+    if (lhs->kind == ND_INDEX && is_p("=")) {
+        P++;
+        node *n = mk(ND_SETIDX);
+        n->lhs = lhs;
+        n->rhs = expr();
+        return n;
+    }
+    node *n = mk(ND_EXPR);
+    n->lhs = lhs;
+    return n;
 }
