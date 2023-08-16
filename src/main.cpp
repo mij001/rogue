@@ -1,3 +1,4 @@
+#include "parse.hpp"
 #include "tok.hpp"
 #include <fstream>
 #include <iostream>
@@ -21,7 +22,7 @@ int main(int argc, char **argv)
         std::cerr << "usage: rogue <file.rg>\n";
         return 1;
     }
-    std::vector<token> toks = lex(read_file(argv[1]));
-    std::cout << toks.size() << " tokens\n";
+    std::vector<func *> funcs = parse(lex(read_file(argv[1])));
+    std::cout << funcs.size() << " functions\n";
     return 0;
 }
