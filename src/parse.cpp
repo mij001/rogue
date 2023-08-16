@@ -322,3 +322,25 @@ static node *stmt()
     n->lhs = lhs;
     return n;
 }
+
+static node *block()
+{
+    if (cur().kind != TOK_NEWLINE) {
+        die("expected a newline before the block");
+    }
+    skip_newlines();
+    if (cur().kind != TOK_INDENT) {
+        die("expected an indented block");
+    }
+    P++;
+
+    node *n = mk(ND_BLOCK);
+    while (cur().kind != TOK_DEDENT && cur().kind != TOK_EOF) {
+        n->stmts.push_back(stmt());
+        skip_newlines();
+    }
+    if (cur().kind == TOK_DEDENT) {
+        P++;
+    }
+    return n;
+}
