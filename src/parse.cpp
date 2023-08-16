@@ -373,4 +373,5 @@ static func *fn_decl()
     f->body = block();
     f->frame = (int)f->locals.size() * 8;
     CUR = save;
+    return f;
 }
