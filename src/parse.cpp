@@ -375,3 +375,29 @@ static func *fn_decl()
     CUR = save;
     return f;
 }
+
+std::vector<func *> parse(const std::vector<token> &toks)
+{
+    T = &toks;
+    P = 0;
+
+    std::vector<func *> funcs;
+    func *top = new func();
+    top->name = "main";
+    top->ret = TY_INT;
+    top->body = mk(ND_BLOCK);
+
+    skip_newlines();
+    while (cur().kind != TOK_EOF) {
+        if (is_kw("fn")) {
+            funcs.push_back(fn_decl());
+        } else {
+            CUR = top;
+            top->body->stmts.push_back(stmt());
+        }
+        skip_newlines();
+    }
+    top->frame = (int)top->locals.size() * 8;
+    funcs.push_back(top);
+    return funcs;
+}
