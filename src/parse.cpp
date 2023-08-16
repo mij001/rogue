@@ -344,3 +344,33 @@ static node *block()
     }
     return n;
 }
+
+static func *fn_decl()
+{
+    P++;
+    func *f = new func();
+    f->name = (*T)[P++].text;
+    func *save = CUR;
+    CUR = f;
+
+    want("(");
+    while (!is_p(")")) {
+        std::string pname = (*T)[P++].text;
+        want(":");
+        type_kind t = type_name();
+        f->ptypes.push_back(t);
+        add_local(pname, t, false);
+        if (is_p(",")) {
+            P++;
+        }
+    }
+    want(")");
+    if (is_p("->")) {
+        P++;
+        f->ret = type_name();
+    }
+    want(":");
+    f->body = block();
+    f->frame = (int)f->locals.size() * 8;
+    CUR = save;
+}
