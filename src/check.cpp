@@ -39,3 +39,25 @@ static func *find_func(const std::string &name)
     }
     return nullptr;
 }
+
+static type_kind walk_expr(node *n);
+
+static void want_type(node *n, type_kind t, const char *what)
+{
+    type_kind got = walk_expr(n);
+    if (got != t) {
+        die(std::string(what) + " wants " + type_str(t) + ", got " + type_str(got));
+    }
+}
+
+static type_kind check_call(node *n)
+{
+    if (n->name == "alloc") {
+        if (n->args.size() != 1) {
+            die("alloc takes one count");
+        }
+        want_type(n->args[0], TY_INT, "alloc");
+        n->kind = ND_ALLOC;
+        return TY_PTR;
+    }
+}
