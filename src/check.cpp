@@ -27,4 +27,15 @@ static local *lookup(const std::string &name)
             return &l;
         }
     }
+    return nullptr;
+}
+
+static func *find_func(const std::string &name)
+{
+    for (func *f : *FUNCS) {
+        if (f->name == name) {
+            return f;
+        }
+    }
+    return nullptr;
 }
