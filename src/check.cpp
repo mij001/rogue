@@ -60,4 +60,25 @@ static type_kind check_call(node *n)
         n->kind = ND_ALLOC;
         return TY_PTR;
     }
+    if (n->name == "free") {
+        if (n->args.size() != 2) {
+            die("free takes a pointer and the same count");
+        }
+        want_type(n->args[0], TY_PTR, "free");
+        want_type(n->args[1], TY_INT, "free");
+        n->kind = ND_FREE;
+        return TY_NONE;
+    }
+
+    func *f = find_func(n->name);
+    if (!f) {
+        die("no function called '" + n->name + "'");
+    }
+    if (f->ptypes.size() != n->args.size()) {
+        die("'" + n->name + "' wants " + std::to_string(f->ptypes.size()) + " arguments");
+    }
+    for (size_t i = 0; i < n->args.size(); i++) {
+        want_type(n->args[i], f->ptypes[i], "argument");
+    }
+    return f->ret;
 }
