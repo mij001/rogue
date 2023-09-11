@@ -82,3 +82,32 @@ static type_kind check_call(node *n)
     }
     return f->ret;
 }
+
+static type_kind walk_expr(node *n)
+{
+    switch (n->kind) {
+    case ND_INT:
+        return n->type = TY_INT;
+    case ND_BOOL:
+        return n->type = TY_BOOL;
+    case ND_NAME: {
+        local *l = lookup(n->name);
+        if (!l) {
+            die("'" + n->name + "' is not declared");
+        }
+        n->offset = l->offset;
+        return n->type = l->type;
+    }
+    case ND_CALL:
+        return n->type = check_call(n);
+    case ND_NEG:
+        want_type(n->lhs, TY_INT, "negate");
+        return n->type = TY_INT;
+    case ND_NOT:
+        want_type(n->lhs, TY_BOOL, "not");
+        return n->type = TY_BOOL;
+    }
+    want_type(n->lhs, TY_INT, "arithmetic");
+    want_type(n->rhs, TY_INT, "arithmetic");
+    return n->type = TY_INT;
+}
