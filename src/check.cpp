@@ -106,6 +106,26 @@ static type_kind walk_expr(node *n)
     case ND_NOT:
         want_type(n->lhs, TY_BOOL, "not");
         return n->type = TY_BOOL;
+    case ND_AND:
+    case ND_OR:
+        want_type(n->lhs, TY_BOOL, "and/or");
+        want_type(n->rhs, TY_BOOL, "and/or");
+        return n->type = TY_BOOL;
+    case ND_INDEX:
+        want_type(n->lhs, TY_PTR, "index");
+        want_type(n->rhs, TY_INT, "index");
+        return n->type = TY_INT;
+    default:
+        break;
+    }
+
+    if (n->kind >= ND_EQ && n->kind <= ND_GE) {
+        type_kind l = walk_expr(n->lhs);
+        type_kind r = walk_expr(n->rhs);
+        if (l != r) {
+            die(std::string("cannot compare ") + type_str(l) + " with " + type_str(r));
+        }
+        return n->type = TY_BOOL;
     }
     want_type(n->lhs, TY_INT, "arithmetic");
     want_type(n->rhs, TY_INT, "arithmetic");
