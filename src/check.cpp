@@ -131,3 +131,33 @@ static type_kind walk_expr(node *n)
     want_type(n->rhs, TY_INT, "arithmetic");
     return n->type = TY_INT;
 }
+
+static void walk_stmt(node *n)
+{
+    switch (n->kind) {
+    case ND_BLOCK:
+        for (node *s : n->stmts) {
+            walk_stmt(s);
+        }
+        return;
+    case ND_LET:
+        want_type(n->lhs, n->type, "declaration");
+        return;
+    case ND_SET: {
+        local *l = lookup(n->name);
+        if (!l) {
+            die("'" + n->name + "' is not declared");
+        }
+        if (!l->mutable_) {
+            die("'" + n->name + "' was declared with let, use var to move it");
+        }
+        n->offset = l->offset;
+        want_type(n->lhs, l->type, "assignment");
+        return;
+    }
+    case ND_SETIDX:
+        walk_expr(n->lhs);
+        want_type(n->rhs, TY_INT, "store");
+        return;
+    }
+}
