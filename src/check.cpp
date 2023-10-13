@@ -132,6 +132,8 @@ static type_kind walk_expr(node *n)
     return n->type = TY_INT;
 }
 
+static void walk_rest(node *n);
+
 static void walk_stmt(node *n)
 {
     switch (n->kind) {
@@ -168,6 +170,24 @@ static void walk_stmt(node *n)
         }
         return;
     default:
-        break;
+        walk_rest(n);
+        return;
+    }
+}
+
+static void walk_rest(node *n)
+{
+    switch (n->kind) {
+    case ND_WHEN:
+        want_type(n->cond, TY_BOOL, "when");
+        walk_stmt(n->body);
+        if (n->els) {
+            walk_stmt(n->els);
+        }
+        return;
+    case ND_LOOP:
+        want_type(n->cond, TY_BOOL, "loop");
+        walk_stmt(n->body);
+        return;
     }
 }
