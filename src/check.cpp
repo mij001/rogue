@@ -159,5 +159,15 @@ static void walk_stmt(node *n)
         walk_expr(n->lhs);
         want_type(n->rhs, TY_INT, "store");
         return;
+    case ND_SAY:
+        want_type(n->lhs, TY_INT, "say");
+        return;
+    case ND_GIVE:
+        if (n->lhs) {
+            want_type(n->lhs, CUR->ret, "give");
+        }
+        return;
+    default:
+        break;
     }
 }
