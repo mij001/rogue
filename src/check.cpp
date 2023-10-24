@@ -189,5 +189,30 @@ static void walk_rest(node *n)
         want_type(n->cond, TY_BOOL, "loop");
         walk_stmt(n->body);
         return;
+    case ND_WALK: {
+        want_type(n->lhs, TY_INT, "walk");
+        if (n->rhs) {
+            want_type(n->rhs, TY_INT, "walk");
+        }
+        walk_stmt(n->body);
+        return;
+    }
+    case ND_DEFER:
+        walk_stmt(n->lhs);
+        return;
+    case ND_EXPR:
+        walk_expr(n->lhs);
+        return;
+    default:
+        return;
+    }
+}
+
+void check(std::vector<func *> &funcs)
+{
+    FUNCS = &funcs;
+    for (func *f : funcs) {
+        CUR = f;
+        walk_stmt(f->body);
     }
 }
