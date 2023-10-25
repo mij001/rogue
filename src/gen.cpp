@@ -50,3 +50,21 @@ static void gen_logic(node *n, bool is_and)
     label(".Lend" + std::to_string(l));
     push();
 }
+
+static void gen_call(node *n)
+{
+    for (node *a : n->args) {
+        gen_expr(a);
+    }
+    for (size_t i = n->args.size(); i-- > 0;) {
+        pop(argregs[i]);
+    }
+    if (depth % 2 == 1) {
+        emit("sub $8, %rsp");
+        emit("call " + n->name);
+        emit("add $8, %rsp");
+    } else {
+        emit("call " + n->name);
+    }
+    push();
+}
