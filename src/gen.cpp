@@ -28,3 +28,25 @@ static void gen_cmp(node *n, const char *setcc)
     emit("movzb %al, %rax");
     push();
 }
+
+static void gen_logic(node *n, bool is_and)
+{
+    int l = label_id++;
+    const char *jmp = is_and ? "je" : "jne";
+    std::string out = (is_and ? ".Lfalse" : ".Ltrue") + std::to_string(l);
+
+    gen_expr(n->lhs);
+    pop("%rax");
+    emit("cmp $0, %rax");
+    emit(std::string(jmp) + " " + out);
+    gen_expr(n->rhs);
+    pop("%rax");
+    emit("cmp $0, %rax");
+    emit(std::string(jmp) + " " + out);
+    emit(is_and ? "mov $1, %rax" : "mov $0, %rax");
+    emit("jmp .Lend" + std::to_string(l));
+    label(out);
+    emit(is_and ? "mov $0, %rax" : "mov $1, %rax");
+    label(".Lend" + std::to_string(l));
+    push();
+}
