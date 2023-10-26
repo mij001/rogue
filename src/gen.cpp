@@ -68,3 +68,33 @@ static void gen_call(node *n)
     }
     push();
 }
+
+static void gen_expr(node *n)
+{
+    switch (n->kind) {
+    case ND_INT:
+    case ND_BOOL:
+        emit("mov $" + std::to_string(n->value) + ", %rax");
+        push();
+        return;
+    case ND_NAME:
+        emit("mov " + std::to_string(n->offset) + "(%rbp), %rax");
+        push();
+        return;
+    case ND_NEG:
+        gen_expr(n->lhs);
+        pop("%rax");
+        emit("neg %rax");
+        push();
+        return;
+    case ND_NOT:
+        gen_expr(n->lhs);
+        pop("%rax");
+        emit("cmp $0, %rax");
+        emit("sete %al");
+        emit("movzb %al, %rax");
+        push();
+        return;
+    }
+    push();
+}
