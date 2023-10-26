@@ -95,6 +95,36 @@ static void gen_expr(node *n)
         emit("movzb %al, %rax");
         push();
         return;
+    case ND_INDEX:
+        gen_expr(n->lhs);
+        gen_expr(n->rhs);
+        pop("%rdi");
+        pop("%rax");
+        emit("mov (%rax,%rdi,8), %rax");
+        push();
+        return;
+    case ND_EQ: gen_cmp(n, "sete"); return;
+    case ND_NE: gen_cmp(n, "setne"); return;
+    case ND_LT: gen_cmp(n, "setl"); return;
+    case ND_LE: gen_cmp(n, "setle"); return;
+    case ND_GT: gen_cmp(n, "setg"); return;
+    case ND_GE: gen_cmp(n, "setge"); return;
+    case ND_AND: gen_logic(n, true); return;
+    case ND_OR: gen_logic(n, false); return;
+    case ND_CALL: gen_call(n); return;
+    default: break;
+    }
+
+    gen_expr(n->lhs);
+    gen_expr(n->rhs);
+    pop("%rdi");
+    pop("%rax");
+    switch (n->kind) {
+    case ND_ADD: emit("add %rdi, %rax"); break;
+    case ND_SUB: emit("sub %rdi, %rax"); break;
+    case ND_MUL: emit("imul %rdi, %rax"); break;
+    case ND_DIV: emit("cqo"); emit("idiv %rdi"); break;
+    case ND_MOD: emit("cqo"); emit("idiv %rdi"); emit("mov %rdx, %rax"); break;
     }
     push();
 }
