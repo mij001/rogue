@@ -112,6 +112,31 @@ static void gen_expr(node *n)
     case ND_AND: gen_logic(n, true); return;
     case ND_OR: gen_logic(n, false); return;
     case ND_CALL: gen_call(n); return;
+    case ND_ALLOC:
+        /* mmap(0, n*8, rw, private|anon, -1, 0) */
+        gen_expr(n->args[0]);
+        pop("%rsi");
+        emit("shl $3, %rsi");
+        emit("mov $0, %rdi");
+        emit("mov $3, %rdx");
+        emit("mov $34, %r10");
+        emit("mov $-1, %r8");
+        emit("mov $0, %r9");
+        emit("mov $9, %rax");
+        emit("syscall");
+        push();
+        return;
+    case ND_FREE:
+        /* munmap(p, n*8) */
+        gen_expr(n->args[0]);
+        gen_expr(n->args[1]);
+        pop("%rsi");
+        pop("%rdi");
+        emit("shl $3, %rsi");
+        emit("mov $11, %rax");
+        emit("syscall");
+        push();
+        return;
     default: break;
     }
 
