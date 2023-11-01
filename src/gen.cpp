@@ -154,3 +154,33 @@ static void gen_expr(node *n)
     }
     push();
 }
+
+static void gen_stmt(node *n)
+{
+    switch (n->kind) {
+    case ND_BLOCK:
+        for (node *s : n->stmts) {
+            gen_stmt(s);
+        }
+        return;
+    case ND_LET:
+    case ND_SET:
+        gen_expr(n->lhs);
+        pop("%rax");
+        emit("mov %rax, " + std::to_string(n->offset) + "(%rbp)");
+        return;
+    case ND_SETIDX:
+        gen_expr(n->lhs->lhs);
+        gen_expr(n->lhs->rhs);
+        gen_expr(n->rhs);
+        pop("%rax");
+        pop("%rdi");
+        pop("%rsi");
+        emit("mov %rax, (%rsi,%rdi,8)");
+        return;
+    case ND_SAY:
+        gen_expr(n->lhs);
+        pop("%rax");
+        emit("call __say");
+    }
+}
