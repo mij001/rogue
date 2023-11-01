@@ -125,6 +125,7 @@ static void gen_expr(node *n)
     case ND_MUL: emit("imul %rdi, %rax"); break;
     case ND_DIV: emit("cqo"); emit("idiv %rdi"); break;
     case ND_MOD: emit("cqo"); emit("idiv %rdi"); emit("mov %rdx, %rax"); break;
+    default: std::cerr << "rogue: cannot emit node\n"; exit(1);
     }
     push();
 }
