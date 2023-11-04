@@ -182,5 +182,15 @@ static void gen_stmt(node *n)
         gen_expr(n->lhs);
         pop("%rax");
         emit("call __say");
+        return;
+    case ND_EXPR:
+        gen_expr(n->lhs);
+        pop("%rax");
+        return;
+    case ND_DEFER:
+        deferred.push_back(n->lhs);
+        return;
+    default:
+        break;
     }
 }
