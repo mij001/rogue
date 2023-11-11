@@ -214,6 +214,36 @@ static void gen_stmt(node *n)
         label(".Lfi" + std::to_string(l));
         return;
     }
+    case ND_LOOP: {
+        int l = label_id++;
+        label(".Ltop" + std::to_string(l));
+        gen_expr(n->cond);
+        pop("%rax");
+        emit("cmp $0, %rax");
+        emit("je .Lout" + std::to_string(l));
+        gen_stmt(n->body);
+        emit("jmp .Ltop" + std::to_string(l));
+        label(".Lout" + std::to_string(l));
+        return;
+    }
+    case ND_WALK: {
+        int l = label_id++;
+        node *from = n->rhs ? n->lhs : nullptr;
+        node *to = n->rhs ? n->rhs : n->lhs;
+        if (from) {
+            gen_expr(from);
+            pop("%rax");
+        } else {
+            emit("mov $0, %rax");
+        }
+        emit("mov %rax, " + std::to_string(n->offset) + "(%rbp)");
+        label(".Ltop" + std::to_string(l));
+        gen_expr(to);
+        pop("%rdi");
+        emit("mov " + std::to_string(n->offset) + "(%rbp), %rax");
+        emit("cmp %rdi, %rax");
+        emit("jge .Lout" + std::to_string(l));
+    }
     default:
         break;
     }
