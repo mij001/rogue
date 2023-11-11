@@ -190,6 +190,30 @@ static void gen_stmt(node *n)
     case ND_DEFER:
         deferred.push_back(n->lhs);
         return;
+    case ND_GIVE:
+        if (n->lhs) {
+            gen_expr(n->lhs);
+            pop("%rax");
+        } else {
+            emit("mov $0, %rax");
+        }
+        emit("jmp " + ret_label);
+        return;
+    case ND_WHEN: {
+        int l = label_id++;
+        gen_expr(n->cond);
+        pop("%rax");
+        emit("cmp $0, %rax");
+        emit("je .Lelse" + std::to_string(l));
+        gen_stmt(n->body);
+        emit("jmp .Lfi" + std::to_string(l));
+        label(".Lelse" + std::to_string(l));
+        if (n->els) {
+            gen_stmt(n->els);
+        }
+        label(".Lfi" + std::to_string(l));
+        return;
+    }
     default:
         break;
     }
