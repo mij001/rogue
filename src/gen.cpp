@@ -243,6 +243,13 @@ static void gen_stmt(node *n)
         emit("mov " + std::to_string(n->offset) + "(%rbp), %rax");
         emit("cmp %rdi, %rax");
         emit("jge .Lout" + std::to_string(l));
+        gen_stmt(n->body);
+        emit("mov " + std::to_string(n->offset) + "(%rbp), %rax");
+        emit("add $1, %rax");
+        emit("mov %rax, " + std::to_string(n->offset) + "(%rbp)");
+        emit("jmp .Ltop" + std::to_string(l));
+        label(".Lout" + std::to_string(l));
+        return;
     }
     default:
         break;
