@@ -255,3 +255,20 @@ static void gen_stmt(node *n)
         break;
     }
 }
+
+/* no libc. say is a write, leaving is an exit. */
+static const char *runtime =
+    "__say:\n"
+    "\tpush %rbp\n\tmov %rsp, %rbp\n\tsub $32, %rsp\n"
+    "\tmov %rax, %r8\n\txor %r9, %r9\n"
+    "\tcmp $0, %r8\n\tjge 1f\n\tneg %r8\n\tmov $1, %r9\n"
+    "1:\n\tlea -1(%rbp), %rsi\n\tmovb $10, (%rsi)\n"
+    "\tmov $1, %r10\n\tmov $10, %r11\n"
+    "2:\n\tmov %r8, %rax\n\txor %rdx, %rdx\n\tdiv %r11\n"
+    "\tadd $48, %dl\n\tdec %rsi\n\tmov %dl, (%rsi)\n\tinc %r10\n"
+    "\tmov %rax, %r8\n\ttest %r8, %r8\n\tjnz 2b\n"
+    "\ttest %r9, %r9\n\tjz 3f\n\tdec %rsi\n\tmovb $45, (%rsi)\n\tinc %r10\n"
+    "3:\n\tmov $1, %rax\n\tmov $1, %rdi\n\tmov %r10, %rdx\n\tsyscall\n"
+    "\tleave\n\tret\n"
+    "\t.globl _start\n"
+    "_start:\n\tcall main\n\tmov %rax, %rdi\n\tmov $60, %rax\n\tsyscall\n";
