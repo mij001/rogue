@@ -298,6 +298,15 @@ std::string gen(const std::vector<func *> &funcs)
 
         gen_stmt(f->body);
         emit("mov $0, %rax");
+        label(ret_label);
+        /* deferred statements run on the way out, last one first */
+        emit("push %rax");
+        for (size_t i = deferred.size(); i-- > 0;) {
+            gen_stmt(deferred[i]);
+        }
+        emit("pop %rax");
+        emit("leave");
+        emit("ret");
     }
     O += runtime;
     return O;
