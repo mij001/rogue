@@ -272,3 +272,33 @@ static const char *runtime =
     "\tleave\n\tret\n"
     "\t.globl _start\n"
     "_start:\n\tcall main\n\tmov %rax, %rdi\n\tmov $60, %rax\n\tsyscall\n";
+
+std::string gen(const std::vector<func *> &funcs)
+{
+    O = "\t.text\n";
+    label_id = 0;
+
+    for (func *f : funcs) {
+        depth = 0;
+        deferred.clear();
+        ret_label = ".Lret_" + f->name;
+        int frame = (f->frame + 15) / 16 * 16;
+
+        O += "\t.globl " + f->name + "\n";
+        label(f->name);
+        emit("push %rbp");
+        emit("mov %rsp, %rbp");
+        if (frame) {
+            emit("sub $" + std::to_string(frame) + ", %rsp");
+        }
+        for (size_t i = 0; i < f->ptypes.size() && i < 6; i++) {
+            emit(std::string("mov ") + argregs[i] + ", " +
+                 std::to_string(-8 * (int)(i + 1)) + "(%rbp)");
+        }
+
+        gen_stmt(f->body);
+        emit("mov $0, %rax");
+    }
+    O += runtime;
+    return O;
+}
