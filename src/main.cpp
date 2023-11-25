@@ -1,3 +1,5 @@
+#include "check.hpp"
+#include "gen.hpp"
 #include "parse.hpp"
 #include "tok.hpp"
 #include <fstream>
@@ -23,6 +25,17 @@ int main(int argc, char **argv)
         return 1;
     }
     std::vector<func *> funcs = parse(lex(read_file(argv[1])));
-    std::cout << funcs.size() << " functions\n";
-    return 0;
+    check(funcs);
+
+    std::string stem = argv[1];
+    size_t dot = stem.rfind('.');
+    if (dot != std::string::npos) {
+        stem = stem.substr(0, dot);
+    }
+    std::ofstream out(stem + ".s");
+    out << gen(funcs);
+    out.close();
+
+    std::string cmd = "as " + stem + ".s -o " + stem + ".o && ld " + stem + ".o -o " + stem;
+    return system(cmd.c_str()) == 0 ? 0 : 1;
 }
