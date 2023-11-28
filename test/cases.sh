@@ -14,3 +14,30 @@ check "say prints" "say(42)
 give 0" 0 "42"
 check "comment ignored" "# nothing
 give 5" 5
+check "when takes the branch" "when 1 < 2:
+    give 7
+give 9" 7
+check "otherwise runs" "when 1 > 2:
+    give 7
+give 9" 9
+check "orwhen" "let x: int = 3
+when x == 1:
+    give 10
+orwhen x == 3:
+    give 30
+give 99" 30
+check "loop counts" "var n: int = 0
+var s: int = 0
+loop n < 5:
+    s = s + n
+    n = n + 1
+give s" 10
+check "walk over a count" "var s: int = 0
+walk i over (5):
+    s = s + i
+give s" 10
+check "walk from a start" "var s: int = 0
+walk i over (2, 5):
+    s = s + i
+give s" 9
+check "and or not" "give 0 + (not no) + (yes and yes) + (no or yes)" 3
