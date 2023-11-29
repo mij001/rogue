@@ -45,3 +45,14 @@ give s" 9
 check "and or not" "when not no and (yes or no):
     give 3
 give 0" 3
+check "function call" "fn sq(a: int) -> int:
+    give a * a
+give sq(7)" 49
+check "two parameters" "fn add(a: int, b: int) -> int:
+    give a + b
+give add(20, 22)" 42
+check "recursion" "fn fact(n: int) -> int:
+    when n < 2:
+        give 1
+    give n * fact(n - 1)
+give fact(5)" 120
