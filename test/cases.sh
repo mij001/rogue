@@ -3,7 +3,9 @@ check "arithmetic" "give 2 + 3 * 4" 14
 check "parens" "give (2 + 3) * 4" 20
 check "modulo" "give 17 % 5" 2
 check "negate" "give 10 - -5" 15
-check "comparison" "give 0 + (3 < 5)" 1
+check "comparison" "when 3 < 5:
+    give 1
+give 0" 1
 check "let and use" "let x: int = 4
 let y: int = 6
 give x * y" 24
@@ -40,4 +42,6 @@ check "walk from a start" "var s: int = 0
 walk i over (2, 5):
     s = s + i
 give s" 9
-check "and or not" "give 0 + (not no) + (yes and yes) + (no or yes)" 3
+check "and or not" "when not no and (yes or no):
+    give 3
+give 0" 3
