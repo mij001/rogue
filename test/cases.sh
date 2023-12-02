@@ -70,3 +70,27 @@ check "defer frees on the way out" "fn run() -> int:
     p[1] = 2
     give p[0] + p[1]
 give run()" 42
+refuse "bool into an int" "let x: int = yes
+give 0"
+refuse "int where bool is wanted" "when 1:
+    give 1
+give 0"
+refuse "writing to a let" "let x: int = 1
+x = 2
+give 0"
+refuse "undeclared name" "say(nope)
+give 0"
+refuse "wrong argument count" "fn f(a: int) -> int:
+    give a
+give f(1, 2)"
+refuse "wrong argument type" "fn f(a: int) -> int:
+    give a
+give f(yes)"
+refuse "comparing int with bool" "when 1 == yes:
+    give 1
+give 0"
+refuse "indexing an int" "let x: int = 1
+give x[0]"
+refuse "declaring the same name twice" "let x: int = 1
+let x: int = 2
+give 0"
