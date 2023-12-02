@@ -56,3 +56,17 @@ check "recursion" "fn fact(n: int) -> int:
         give 1
     give n * fact(n - 1)
 give fact(5)" 120
+check "alloc, store, load" "var p: ptr = alloc(3)
+p[0] = 11
+p[1] = 22
+p[2] = 33
+let s: int = p[0] + p[1] + p[2]
+free(p, 3)
+give s" 66
+check "defer frees on the way out" "fn run() -> int:
+    var p: ptr = alloc(2)
+    defer free(p, 2)
+    p[0] = 40
+    p[1] = 2
+    give p[0] + p[1]
+give run()" 42
