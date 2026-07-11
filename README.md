@@ -1,10 +1,16 @@
 # rogue
 
-toy language. compiler is c++, spits x86-64 asm and links with as + ld.
+Small compiled language. A companion to the Dragon Book, so the compiler is
+split the way the book splits it:
 
-make build
-./bin/rogue examples/sieve.rg
-./examples/sieve
+| phase             | file            |
+|-------------------|-----------------|
+| lexical analysis  | `src/lex.cpp`   |
+| syntax analysis   | `src/parse.cpp` |
+| semantic analysis | `src/check.cpp` |
+| code generation   | `src/gen.cpp`   |
 
-words: fn let var give say when orwhen otherwise loop walk yes no defer
-make test runs the cases in test/
+C++ compiler, emits x86-64 assembly and hands it to `as` and `ld`. No libc:
+`say` is a write syscall, `alloc` is mmap, `free` is munmap, leaving is exit.
+
+## Build and run
