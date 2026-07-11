@@ -53,3 +53,13 @@ fn total(n: int) -> int:
 ```
 
 ## Examples and tests
+
+`examples/` has fizzbuzz, fib, collatz and a sieve. Collatz is the Turing
+completeness one, a loop nothing bounds.
+
+`make test` runs 31 cases, 9 of them programs it is supposed to reject.
+
+## Not there yet
+
+Strings, arrays as a real type, structs, more than one int width, and scopes
+narrower than a function.
