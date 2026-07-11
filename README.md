@@ -35,3 +35,21 @@ Indentation blocks, `#` comments, its own words.
 | `loop` / `walk i over (a, b)` | while / for |
 | `yes` / `no` | true / false |
 | `defer` | run it on the way out |
+
+Three types, `int` `bool` `ptr`. Every binding says which, and nothing converts
+on its own. The semantic pass refuses bool into int, writing to a `let`, the
+wrong number of args, and comparing across types.
+
+```
+fn total(n: int) -> int:
+    var buf: ptr = alloc(n)
+    defer free(buf, n)
+    walk i over (n):
+        buf[i] = i
+    var t: int = 0
+    walk i over (n):
+        t = t + buf[i]
+    give t
+```
+
+## Examples and tests
